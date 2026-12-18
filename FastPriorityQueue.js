@@ -287,16 +287,20 @@ FastPriorityQueue.prototype.forEach = function(callback) {
 FastPriorityQueue.prototype.kSmallest = function(k) {
   if ((this.size == 0) || (k<=0)) return [];
   k = Math.min(this.size, k);
-  const newSize = Math.min(this.size, (2 ** (k - 1)) + 1);
-  if (newSize < 2) { return [this.peek()] }
+  if (k === 1) return [this.peek()];
 
-  const fpq = new FastPriorityQueue(this.compare);
-  fpq.size = newSize;
-  fpq.array = this.array.slice(0, newSize);
-
+  // Each unvisited subtree's root is its best candidate. Only expose
+  // its children once the root has been selected.
+  const candidates = new FastPriorityQueue((a, b) => this.compare(this.array[a], this.array[b]));
+  candidates.add(0);
   const smallest = new Array(k);
   for (let i = 0; i < k; i++) {
-    smallest[i] = fpq.poll();
+    const index = candidates.poll();
+    smallest[i] = this.array[index];
+    if (i + 1 === k) break;
+    const left = 2 * index + 1;
+    if (left < this.size) candidates.add(left);
+    if (left + 1 < this.size) candidates.add(left + 1);
   }
   return smallest;
 }

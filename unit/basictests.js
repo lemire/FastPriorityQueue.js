@@ -342,6 +342,24 @@ describe('FastPriorityQueue', function() {
     }
   });
 
+  it('finds the third result in the rightmost grandchild', function() {
+    const x = new FastPriorityQueue();
+    x.heapify([0, 10, 1, 11, 12, 9, 2]);
+    const before = x.array.slice();
+    const assert = require('assert');
+    assert.deepStrictEqual(x.kSmallest(3), [0, 1, 2]);
+    assert.deepStrictEqual(x.array, before);
+    assert.strictEqual(x.size, before.length);
+  });
+
+  it('uses the queue comparator for candidates from both subtrees', function() {
+    const x = new FastPriorityQueue((a, b) => a > b);
+    x.heapify([9, 4, 8, 3, 2, 5, 7]);
+    const assert = require('assert');
+    assert.deepStrictEqual(x.kSmallest(3), [9, 8, 7]);
+    assert.deepStrictEqual(x.kSmallest(8), [9, 8, 7, 5, 4, 3, 2]);
+  });
+
   it('should return k smallest with large k', function() {
     // ascending
     var x = new FastPriorityQueue(function(a, b) {
